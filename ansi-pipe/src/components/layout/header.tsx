@@ -6,7 +6,7 @@ import { Logo } from '@/components/brand/logo'
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-card/60 backdrop-blur-2xl">
+    <header className="sticky top-0 z-40 border-b border-border bg-card/95">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
         <Link
           href="/"

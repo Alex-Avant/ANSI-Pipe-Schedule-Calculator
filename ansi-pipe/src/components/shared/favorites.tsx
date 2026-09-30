@@ -54,10 +54,10 @@ export function Favorites() {
                     </button>
                     <button
                       onClick={() => removeFavorite(entry.id)}
-                      className="rounded-md p-1 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="touch-manipulation rounded-md p-1 text-muted-foreground transition-colors hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       aria-label={`Remove favorite ${entry.pipeSize} inch Schedule ${entry.schedule}`}
                     >
-                      <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-red-500" />
+                      <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </motion.div>
                 ))}

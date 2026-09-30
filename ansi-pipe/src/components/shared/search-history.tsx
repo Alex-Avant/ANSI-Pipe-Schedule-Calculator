@@ -80,10 +80,10 @@ export function SearchHistory() {
                     </div>
                     <button
                       onClick={() => handleRestore(entry)}
-                      className="rounded-md p-1 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="touch-manipulation rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       aria-label={`Restore search ${entry.pipeSize} inch Schedule ${entry.schedule}`}
                     >
-                      <RotateCcw className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
+                      <RotateCcw className="h-3.5 w-3.5" />
                     </button>
                   </motion.div>
                 ))}

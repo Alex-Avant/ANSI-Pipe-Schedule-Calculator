@@ -24,13 +24,15 @@ export function Tooltip({ content, children, side = 'top' }: TooltipProps) {
       className="relative inline-flex"
       onMouseEnter={() => setShow(true)}
       onMouseLeave={() => setShow(false)}
+      onFocus={() => setShow(true)}
+      onBlur={() => setShow(false)}
       ref={ref}
     >
       {children}
       {show && (
         <div
           className={cn(
-            'absolute z-50 rounded-lg bg-foreground px-2.5 py-1.5 text-xs text-background shadow-lg',
+            'pointer-events-none absolute z-50 rounded-lg bg-foreground px-2.5 py-1.5 text-xs text-background shadow-lg',
             side === 'top' && 'bottom-full left-1/2 mb-2 -translate-x-1/2',
             side === 'bottom' && 'left-1/2 top-full mt-2 -translate-x-1/2',
             side === 'left' && 'right-full top-1/2 mr-2 -translate-y-1/2',

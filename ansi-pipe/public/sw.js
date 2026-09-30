@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ansi-pipe-v3'
+const CACHE_NAME = 'ansi-pipe-v4'
 
 const PRECACHE_URLS = ['/', '/manifest.json']
 
@@ -8,8 +8,8 @@ self.addEventListener('install', (event) => {
       .open(CACHE_NAME)
       .then((cache) => cache.addAll(PRECACHE_URLS))
       .catch(() => {})
+      .then(() => self.skipWaiting())
   )
-  self.skipWaiting()
 })
 
 self.addEventListener('activate', (event) => {
@@ -38,6 +38,7 @@ self.addEventListener('fetch', (event) => {
 
   if (url.pathname.startsWith('/_next/webpack-hmr')) return
   if (url.pathname.includes('hot-update')) return
+
   if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(
       caches.match(request).then((cached) => {
@@ -55,17 +56,14 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached
-      return fetch(request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const clone = response.clone()
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
-          }
-          return response
-        })
-        .catch(() => cached)
-    })
+    fetch(request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const clone = response.clone()
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
+        }
+        return response
+      })
+      .catch(async () => (await caches.match(request)) || caches.match('/'))
   )
 })

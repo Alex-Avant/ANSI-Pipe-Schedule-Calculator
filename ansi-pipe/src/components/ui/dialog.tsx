@@ -16,7 +16,7 @@ export function Dialog({ open, onClose, children }: DialogProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div
-        className="absolute inset-0 bg-black/30 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/30"
         onClick={onClose}
       />
       <div className="relative z-50 mx-4 w-full max-w-lg rounded-2xl border border-border bg-card shadow-2xl">
