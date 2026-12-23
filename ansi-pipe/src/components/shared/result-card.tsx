@@ -1,159 +1,299 @@
 'use client'
 
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState } from 'react'
+import { Check, Copy } from 'lucide-react'
+import { toast } from 'sonner'
 import { usePipeStore } from '@/store'
 import { Card } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
-import {
-  Ruler,
-  Weight,
-  Circle,
-  Maximize2,
-  Droplets,
-  Hash,
-} from 'lucide-react'
+import { ExportActions } from './export-actions'
+import { PipeCrossSection } from './pipe-cross-section'
+import { getTranslations } from '@/lib/i18n'
+import { getApproxDN } from '@/lib/pipe-data'
+import { copyText } from '@/lib/export'
+import { cn } from '@/lib/utils'
 
-function StatRow({
-  icon: Icon,
-  label,
-  imperial,
-  metric,
-  highlight,
-}: {
-  icon: React.ElementType
+interface SpecRow {
+  id: string
   label: string
   imperial: string
   metric: string
   highlight?: boolean
-}) {
-  return (
-    <div
-      className={
-        highlight
-          ? 'flex items-center gap-3 rounded-xl bg-muted/80 p-3 pl-4 ring-1 ring-accent/40 transition-colors hover:bg-muted'
-          : 'flex items-center gap-3 rounded-xl bg-muted/60 p-3 transition-colors hover:bg-muted'
-      }
-    >
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-card shadow-sm ring-1 ring-border">
-        <Icon className="h-4 w-4 text-accent" />
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-[11px] uppercase tracking-wide text-foreground/80">
-          {label}
-        </p>
-        <div className="flex items-baseline gap-2">
-          <span className={highlight ? 'text-base font-bold text-foreground' : 'text-sm font-semibold text-foreground'}>
-            {imperial}
-          </span>
-          <span className="text-xs text-muted-foreground">·</span>
-          <span className={highlight ? 'text-sm font-semibold text-accent' : 'text-xs text-muted-foreground'}>{metric}</span>
-        </div>
-      </div>
-    </div>
-  )
 }
 
 export function ResultCard() {
-  const { result, calculations } = usePipeStore()
+  const { result, calculations, unitSystem, locale } = usePipeStore()
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const t = getTranslations(locale)
 
   if (!result || !calculations) return null
 
+  const rows: SpecRow[] = [
+    {
+      id: 'wt',
+      label: t.datasheet.wallThickness,
+      imperial: `${result.wallThickness.inch} in`,
+      metric: `${result.wallThickness.mm} mm`,
+      highlight: true,
+    },
+    {
+      id: 'od',
+      label: t.datasheet.outsideDiameter,
+      imperial: `${result.outsideDiameter.inch} in`,
+      metric: `${result.outsideDiameter.mm} mm`,
+    },
+    {
+      id: 'id',
+      label: t.datasheet.insideDiameter,
+      imperial: `${calculations.insideDiameter.inch} in`,
+      metric: `${calculations.insideDiameter.mm} mm`,
+    },
+    {
+      id: 'area',
+      label: t.datasheet.flowArea,
+      imperial: `${calculations.flowArea.squareInch} in²`,
+      metric: `${calculations.flowArea.squareMm} mm²`,
+    },
+    {
+      id: 'weight',
+      label: t.datasheet.weightPerLength,
+      imperial: `${result.weight.lbPerFt} lb/ft`,
+      metric: `${result.weight.kgPerM} kg/m`,
+    },
+    {
+      id: 'volume',
+      label: t.datasheet.volumePerLength,
+      imperial: `${calculations.volumePerFoot.cubicInch} in³/ft`,
+      metric: `${calculations.volumePerFoot.litersPerM} L/m`,
+    },
+  ]
+
+  async function copyRow(row: SpecRow) {
+    const text =
+      unitSystem === 'imperial'
+        ? row.imperial
+        : unitSystem === 'metric'
+          ? row.metric
+          : `${row.imperial} (${row.metric})`
+    try {
+      await copyText(text)
+      setCopiedId(row.id)
+      toast.success(`${row.label}: ${text}`)
+      setTimeout(() => {
+        setCopiedId((prev) => (prev === row.id ? null : prev))
+      }, 1500)
+    } catch {
+      toast.error(t.actions.toastCopyError)
+    }
+  }
+
+  const showImperial = unitSystem !== 'metric'
+  const showMetric = unitSystem !== 'imperial'
+
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={`${result.pipeSize}-${result.schedule}`}
-        initial={{ opacity: 0, y: 20, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: -20, scale: 0.98 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <Card className="overflow-hidden">
-          <div
-            id="pipe-result-card"
-            className="bg-gradient-to-br from-background to-card p-5 sm:p-6"
-          >
-            <div className="mb-5 flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="text-2xl font-semibold tracking-tight text-foreground">
-{result.pipeSize}&quot;
-                 
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Nominal Pipe Size · Schedule {result.schedule}
-                </p>
+    <Card className="overflow-hidden">
+      <div id="pipe-result-card">
+        {/* Datasheet header bar */}
+        <div className="flex flex-col gap-3 border-b border-border bg-muted/40 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-data text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                NPS {result.pipeSize}&quot;
+              </h3>
+              <Badge variant="default">SCH {result.schedule}</Badge>
+              <Badge variant="secondary">DN {getApproxDN(result.pipeSize)}</Badge>
+            </div>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {t.datasheet.nominalPipeSize} · {t.datasheet.scheduleLabel}{' '}
+              {result.schedule}
+            </p>
+          </div>
+
+          <ExportActions compact />
+        </div>
+
+        {/* Hero Schedule Value (Wall Thickness) spotlight */}
+        <div className="border-b border-primary/25 border-l-4 border-l-primary bg-primary/[0.06] px-4 py-4 dark:bg-primary/[0.14] sm:px-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent"
+                  aria-hidden="true"
+                />
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+                  SCH {result.schedule} · {t.datasheet.scheduleValueHero}
+                </span>
               </div>
-              <Badge variant="secondary" className="text-xs">
-                SCH {result.schedule}
-              </Badge>
+
+              <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                {showImperial && (
+                  <span className="font-data text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+                    {result.wallThickness.inch}
+                    <span className="ml-1 text-lg font-bold text-primary sm:text-xl">
+                      in
+                    </span>
+                  </span>
+                )}
+                {showImperial && showMetric && (
+                  <span
+                    className="font-data text-lg font-light text-muted-foreground/60"
+                    aria-hidden="true"
+                  >
+                    /
+                  </span>
+                )}
+                {showMetric && (
+                  <span
+                    className={cn(
+                      'font-data font-extrabold tracking-tight',
+                      showImperial
+                        ? 'text-2xl text-primary sm:text-3xl'
+                        : 'text-3xl text-foreground sm:text-4xl'
+                    )}
+                  >
+                    {result.wallThickness.mm}
+                    <span className="ml-1 text-base font-bold opacity-85 sm:text-lg">
+                      mm
+                    </span>
+                  </span>
+                )}
+              </div>
             </div>
 
-            <Separator className="mb-4" />
+            <button
+              type="button"
+              onClick={() => copyRow(rows[0])}
+              className="inline-flex h-9 shrink-0 touch-manipulation items-center justify-center gap-1.5 self-start rounded-md border border-primary/30 bg-card px-3 font-mono text-xs font-semibold text-primary shadow-xs transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:self-center"
+            >
+              {copiedId === 'wt' ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  <span>{t.datasheet.copiedValue}</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>{t.datasheet.copyValue}</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
 
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              <StatRow
-                icon={Ruler}
-                label="Wall Thickness (WT)"
-                imperial={`${result.wallThickness.inch}"`}
-                metric={`${result.wallThickness.mm} mm`}
-                highlight
-              />
-              <StatRow
-                icon={Maximize2}
-                label="Outside Diameter (OD)"
-                imperial={`${result.outsideDiameter.inch}"`}
-                metric={`${result.outsideDiameter.mm} mm`}
-              />
-              <StatRow
-                icon={Circle}
-                label="Inside Diameter (ID)"
-                imperial={`${calculations.insideDiameter.inch}"`}
-                metric={`${calculations.insideDiameter.mm} mm`}
-              />
-              <StatRow
-                icon={Hash}
-                label="Flow Area"
-                imperial={`${calculations.flowArea.squareInch} in²`}
-                metric={`${calculations.flowArea.squareMm} mm²`}
-              />
-              <StatRow
-                icon={Weight}
-                label="Weight per Foot"
-                imperial={`${result.weight.lbPerFt} lb/ft`}
-                metric={`${result.weight.kgPerM} kg/m`}
-              />
-              <StatRow
-                icon={Droplets}
-                label="Volume per Foot"
-                imperial={`${calculations.volumePerFoot.cubicInch} in³`}
-                metric={`${calculations.volumePerFoot.litersPerM} L/m`}
-              />
+        {/* Datasheet body: specifications table + live scaled cross-section */}
+        <div className="grid md:grid-cols-12">
+          <div className="min-w-0 md:col-span-7">
+            <div className="flex items-center justify-between border-b border-border px-4 py-2 sm:px-5">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {t.datasheet.sectionTitle}
+              </span>
+              <span className="font-mono text-[10px] text-muted-foreground">
+                {t.datasheet.perUnitLabel}
+              </span>
             </div>
 
-            <Separator className="my-4" />
-
-            <div className="rounded-xl bg-totals p-4 text-totals-foreground">
-              <p className="mb-2 text-[11px] uppercase tracking-wide text-totals-foreground/85">
-                For {calculations.totalLength} ft length
-              </p>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <p className="text-xs text-totals-foreground/85">Total Weight</p>
-                  <p className="text-lg font-semibold">
-                    {calculations.weightPerLength.lb} lb
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs text-totals-foreground/85">Metric</p>
-                  <p className="text-lg font-semibold">
-                    {calculations.weightPerLength.kg} kg
-                  </p>
-                </div>
-              </div>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-border bg-muted/25 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <th className="py-2 pl-4 pr-2 font-semibold sm:pl-5">
+                      {t.datasheet.colParameter}
+                    </th>
+                    {showImperial && (
+                      <th className="px-2 py-2 text-right font-semibold">
+                        {t.datasheet.colImperial}
+                      </th>
+                    )}
+                    {showMetric && (
+                      <th className="px-2 py-2 text-right font-semibold">
+                        {t.datasheet.colMetric}
+                      </th>
+                    )}
+                    <th className="w-9 py-2 pr-3 sm:pr-4">
+                      <span className="sr-only">{t.datasheet.copyValue}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {rows.map((row) => {
+                    const isCopied = copiedId === row.id
+                    return (
+                      <tr
+                        key={row.id}
+                        className={cn(
+                          'group transition-colors hover:bg-muted/40',
+                          row.highlight && 'bg-primary/[0.04] dark:bg-primary/[0.08]'
+                        )}
+                      >
+                        <td className="py-3 pl-4 pr-2 text-xs font-medium text-foreground sm:pl-5 sm:text-[13px]">
+                          <div className="flex items-center gap-2">
+                            {row.highlight && (
+                              <span
+                                className="h-2 w-2 shrink-0 rounded-full bg-accent"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span>{row.label}</span>
+                          </div>
+                        </td>
+                        {showImperial && (
+                          <td
+                            className={cn(
+                              'font-data whitespace-nowrap px-2 py-3 text-right text-xs sm:text-[13px]',
+                              row.highlight
+                                ? 'font-bold text-primary'
+                                : 'font-semibold text-foreground'
+                            )}
+                          >
+                            {row.imperial}
+                          </td>
+                        )}
+                        {showMetric && (
+                          <td
+                            className={cn(
+                              'font-data whitespace-nowrap px-2 py-3 text-right text-xs sm:text-[13px]',
+                              row.highlight
+                                ? 'font-bold text-foreground'
+                                : 'text-muted-foreground'
+                            )}
+                          >
+                            {row.metric}
+                          </td>
+                        )}
+                        <td className="py-2 pr-3 text-right sm:pr-4">
+                          <button
+                            type="button"
+                            onClick={() => copyRow(row)}
+                            aria-label={`${t.datasheet.copyValue}: ${row.label}`}
+                            title={t.datasheet.copyValue}
+                            className="inline-flex h-7 w-7 touch-manipulation items-center justify-center rounded text-muted-foreground opacity-70 transition-colors hover:bg-muted hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                          >
+                            {isCopied ? (
+                              <Check className="h-3.5 w-3.5 text-primary" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
-        </Card>
-      </motion.div>
-    </AnimatePresence>
+
+          <div className="min-w-0 border-t border-border md:col-span-5 md:border-l md:border-t-0">
+            <PipeCrossSection
+              pipe={result}
+              insideDiameter={calculations.insideDiameter}
+              unitSystem={unitSystem}
+              locale={locale}
+            />
+          </div>
+        </div>
+      </div>
+    </Card>
   )
 }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/providers/theme-provider'
 import { Header } from '@/components/layout/header'
@@ -11,10 +11,16 @@ const inter = Inter({
   display: 'swap',
 })
 
+const jetbrainsMono = JetBrains_Mono({
+  variable: '--font-jetbrains-mono',
+  subsets: ['latin'],
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
   title: 'ANSI Pipe Schedule Calculator',
   description:
-    'Professional pipe schedule calculator for engineers, technicians, and industrial professionals. Instant ANSI pipe data with imperial and metric units.',
+    'Professional pipe schedule calculator for engineers, technicians, and industrial professionals. Instant ANSI/ASME pipe data with imperial and metric units.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
@@ -25,6 +31,7 @@ export const metadata: Metadata = {
   keywords: [
     'pipe schedule',
     'ANSI pipe',
+    'ASME B36.10M',
     'pipe calculator',
     'industrial',
     'engineering',
@@ -53,7 +60,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} h-full antialiased`}
+      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <head>
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
@@ -61,7 +68,9 @@ export default function RootLayout({
       <body className="min-h-full bg-background font-sans text-foreground">
         <ThemeProvider>
           <Header />
-          <main className="mx-auto max-w-5xl px-4 py-8 sm:py-12">{children}</main>
+          <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+            {children}
+          </main>
           <Toaster />
         </ThemeProvider>
       </body>

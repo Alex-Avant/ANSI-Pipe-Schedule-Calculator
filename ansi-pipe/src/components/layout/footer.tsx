@@ -1,5 +1,9 @@
+'use client'
+
 import { Logo } from '@/components/brand/logo'
 import { Mail } from 'lucide-react'
+import { usePipeStore } from '@/store'
+import { getTranslations } from '@/lib/i18n'
 
 function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -15,33 +19,42 @@ function GitHubIcon({ className }: { className?: string }) {
 }
 
 export function Footer() {
-  return (
-    <footer className="border-t border-border pt-8 pb-4">
-      <div className="flex flex-col items-center gap-4 text-center">
-        <Logo className="scale-90" />
+  const locale = usePipeStore((s) => s.locale)
+  const t = getTranslations(locale).footer
 
-        <div className="flex items-center gap-6 text-xs text-muted-foreground">
-          <a
-            href="https://github.com/Alex-Avant/ANSI-Pipe-Schedule-Calculator"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex touch-manipulation items-center gap-1.5 rounded transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <GitHubIcon className="h-4 w-4" />
-            GitHub
-          </a>
-          <a
-            href="mailto:avant.code1@gmail.com"
-            className="inline-flex touch-manipulation items-center gap-1.5 rounded transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <Mail className="h-4 w-4" />
-            Contact
-          </a>
+  return (
+    <footer className="border-t border-border pt-6 pb-4">
+      <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+        <div className="flex flex-col items-center gap-1 sm:items-start">
+          <Logo compact />
+          <p className="font-mono text-[11px] text-muted-foreground">
+            {t.standardNote}
+          </p>
         </div>
 
-        <p className="text-xs text-muted-foreground/40">
-          &copy; {new Date().getFullYear()} — All rights reserved
-        </p>
+        <div className="flex flex-col items-center gap-2 sm:items-end">
+          <div className="flex items-center gap-5 text-xs text-muted-foreground">
+            <a
+              href="https://github.com/Alex-Avant/ANSI-Pipe-Schedule-Calculator"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex touch-manipulation items-center gap-1.5 rounded transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <GitHubIcon className="h-3.5 w-3.5" />
+              {t.github}
+            </a>
+            <a
+              href="mailto:avant.code1@gmail.com"
+              className="inline-flex touch-manipulation items-center gap-1.5 rounded transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              {t.contact}
+            </a>
+          </div>
+          <p className="font-mono text-[11px] text-muted-foreground/60">
+            &copy; {new Date().getFullYear()} ANSI Pipe — {t.rights}
+          </p>
+        </div>
       </div>
     </footer>
   )

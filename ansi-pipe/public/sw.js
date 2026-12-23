@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ansi-pipe-v4'
+const CACHE_NAME = 'ansi-pipe-v6'
 
 const PRECACHE_URLS = ['/', '/manifest.json']
 

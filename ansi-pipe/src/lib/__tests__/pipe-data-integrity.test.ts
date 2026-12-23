@@ -206,3 +206,27 @@ describe('pipe-schedule-char01.json is covered by the app dataset', () => {
     expect(unserved).toEqual([])
   })
 })
+
+describe('pipe size sorting and DN conversion', () => {
+  it('sorts hyphenated fractional pipe sizes in true numeric order', () => {
+    const sizes = getAllPipeSizes()
+    expect(sizes[0]).toBe('1/8')
+    expect(sizes.indexOf('1')).toBeLessThan(sizes.indexOf('1-1/4'))
+    expect(sizes.indexOf('1-1/4')).toBeLessThan(sizes.indexOf('1-1/2'))
+    expect(sizes.indexOf('1-1/2')).toBeLessThan(sizes.indexOf('2'))
+    expect(sizes.indexOf('4')).toBeLessThan(sizes.indexOf('4-1/2'))
+    expect(sizes.indexOf('4-1/2')).toBeLessThan(sizes.indexOf('5'))
+  })
+
+  it('maps every pipe size including hyphenated fractions to a positive DN', async () => {
+    const { getApproxDN } = await import('@/lib/pipe-data')
+    expect(getApproxDN('1-1/4')).toBe(32)
+    expect(getApproxDN('1-1/2')).toBe(40)
+    expect(getApproxDN('2-1/2')).toBe(65)
+    expect(getApproxDN('4-1/2')).toBe(115)
+    expect(getApproxDN('60')).toBe(1500)
+    for (const size of getAllPipeSizes()) {
+      expect(getApproxDN(size)).toBeGreaterThan(0)
+    }
+  })
+})

@@ -1,6 +1,5 @@
 'use client'
 
-import { motion, AnimatePresence } from 'framer-motion'
 import { usePipeStore } from '@/store'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
@@ -9,8 +8,8 @@ import {
   Share2,
   FileDown,
   FileSpreadsheet,
-  Heart,
   Bookmark,
+  BookmarkCheck,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -19,115 +18,124 @@ import {
   exportToExcel,
   shareResults,
 } from '@/lib/export'
+import { getTranslations } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
 import type { PipeEntry, PipeCalculations } from '@/types'
 
-export function ExportActions() {
+export function ExportActions({ compact = false }: { compact?: boolean }) {
   const store = usePipeStore()
+  const t = getTranslations(store.locale).actions
 
   if (!store.result || !store.calculations) return null
 
   const pipe: PipeEntry = store.result
   const calculations: PipeCalculations = store.calculations
+  const totals = store.totals
+  const locale = store.locale
   const isFavorite = store.favorites.some(
     (f) => f.pipeSize === pipe.pipeSize && f.schedule === pipe.schedule
   )
 
   async function handleCopy() {
     try {
-      await copyResultsToClipboard(pipe, calculations)
-      toast.success('Copied to clipboard')
+      await copyResultsToClipboard(pipe, calculations, totals, locale)
+      toast.success(t.toastCopied)
     } catch {
-      toast.error('Failed to copy')
+      toast.error(t.toastCopyError)
     }
   }
 
   function handlePdf() {
-    toast.promise(exportToPdf(pipe, calculations), {
-      loading: 'Generating PDF...',
-      success: 'PDF downloaded',
-      error: 'Failed to generate PDF',
+    toast.promise(exportToPdf(pipe, calculations, totals, locale), {
+      loading: t.toastPdfLoading,
+      success: t.toastPdfSuccess,
+      error: t.toastPdfError,
     })
   }
 
   function handleExcel() {
-    toast.promise(exportToExcel(pipe, calculations), {
-      loading: 'Generating Excel...',
-      success: 'Excel downloaded',
-      error: 'Failed to generate Excel',
+    toast.promise(exportToExcel(pipe, calculations, totals, locale), {
+      loading: t.toastExcelLoading,
+      success: t.toastExcelSuccess,
+      error: t.toastExcelError,
     })
   }
 
   async function handleShare() {
     try {
-      const shared = await shareResults(pipe, calculations)
-      toast.success(shared ? 'Shared!' : 'Copied to clipboard')
+      const outcome = await shareResults(pipe, calculations, totals, locale)
+      if (outcome === 'shared') {
+        toast.success(t.toastShared)
+      } else if (outcome === 'copied') {
+        toast.success(t.toastCopied)
+      }
     } catch {
-      toast.error('Failed to share')
+      toast.error(t.toastShareError)
     }
   }
 
   function handleFavorite() {
     store.toggleFavorite(pipe.pipeSize, pipe.schedule)
-    toast.success(isFavorite ? 'Removed from favorites' : 'Added to favorites')
+    toast.success(isFavorite ? t.toastFavRemoved : t.toastFavAdded)
   }
 
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-        className="grid grid-cols-5 gap-2"
-      >
-        <Tooltip content="Copy to clipboard">
-          <Button variant="secondary" size="sm" onClick={handleCopy} className="w-full">
-            <Copy className="h-4 w-4" />
-            <span className="hidden sm:inline">Copy</span>
-          </Button>
-        </Tooltip>
+    <div className="flex flex-wrap items-center gap-1.5">
+      <Tooltip content={t.copyTooltip}>
+        <Button variant="outline" size="sm" onClick={handleCopy} className="h-8 gap-1.5 px-2.5 font-mono text-[11px]">
+          <Copy className="h-3.5 w-3.5" />
+          <span className={compact ? 'hidden sm:inline' : ''}>{t.copy}</span>
+        </Button>
+      </Tooltip>
 
-        <Tooltip content="Share result">
-          <Button variant="secondary" size="sm" onClick={handleShare} className="w-full">
-            <Share2 className="h-4 w-4" />
-            <span className="hidden sm:inline">Share</span>
-          </Button>
-        </Tooltip>
+      <Tooltip content={t.pdfTooltip}>
+        <Button variant="outline" size="sm" onClick={handlePdf} className="h-8 gap-1.5 px-2.5 font-mono text-[11px]">
+          <FileDown className="h-3.5 w-3.5" />
+          <span>{t.pdf}</span>
+        </Button>
+      </Tooltip>
 
-        <Tooltip content="Export as PDF">
-          <Button variant="secondary" size="sm" onClick={handlePdf} className="w-full">
-            <FileDown className="h-4 w-4" />
-            <span className="hidden sm:inline">PDF</span>
-          </Button>
-        </Tooltip>
+      <Tooltip content={t.excelTooltip}>
+        <Button variant="outline" size="sm" onClick={handleExcel} className="h-8 gap-1.5 px-2.5 font-mono text-[11px]">
+          <FileSpreadsheet className="h-3.5 w-3.5" />
+          <span>{t.excel}</span>
+        </Button>
+      </Tooltip>
 
-        <Tooltip content="Export as Excel">
-          <Button variant="secondary" size="sm" onClick={handleExcel} className="w-full">
-            <FileSpreadsheet className="h-4 w-4" />
-            <span className="hidden sm:inline">Excel</span>
-          </Button>
-        </Tooltip>
+      <Tooltip content={t.shareTooltip}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleShare}
+          aria-label={t.share}
+          className="h-8 w-8 px-0 sm:w-auto sm:px-2.5 font-mono text-[11px]"
+        >
+          <Share2 className="h-3.5 w-3.5" />
+          <span className="hidden xl:inline">{t.share}</span>
+        </Button>
+      </Tooltip>
 
-        <Tooltip content={isFavorite ? 'Remove from favorites' : 'Add to favorites'}>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleFavorite}
-            aria-pressed={isFavorite}
-            className={
-              isFavorite
-                ? 'w-full border-red-200 bg-red-50 text-red-600 hover:bg-red-100 dark:border-red-900 dark:bg-red-950 dark:text-red-400'
-                : 'w-full border-dashed'
-            }
-          >
-            {isFavorite ? (
-              <Heart className="h-4 w-4 fill-current" />
-            ) : (
-              <Bookmark className="h-4 w-4" />
-            )}
-            <span className="hidden sm:inline">{isFavorite ? 'Saved' : 'Save'}</span>
-          </Button>
-        </Tooltip>
-      </motion.div>
-    </AnimatePresence>
+      <Tooltip content={isFavorite ? t.removeFavoriteTooltip : t.addFavoriteTooltip}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleFavorite}
+          aria-pressed={isFavorite}
+          className={cn(
+            'h-8 gap-1.5 px-2.5 font-mono text-[11px]',
+            isFavorite
+              ? 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15'
+              : ''
+          )}
+        >
+          {isFavorite ? (
+            <BookmarkCheck className="h-3.5 w-3.5" />
+          ) : (
+            <Bookmark className="h-3.5 w-3.5" />
+          )}
+          <span className="hidden sm:inline">{isFavorite ? t.saved : t.save}</span>
+        </Button>
+      </Tooltip>
+    </div>
   )
 }

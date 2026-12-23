@@ -151,4 +151,30 @@ describe('usePipeStore', () => {
     expect(state.history).toHaveLength(1)
     expect(state.history[0].lengthFeet).toBe(20)
   })
+
+  it('defaults locale to en and unitSystem to dual, and updates both cleanly', () => {
+    const initial = usePipeStore.getState()
+    expect(initial.locale).toBe('en')
+    expect(initial.unitSystem).toBe('dual')
+    expect(initial.lengthUnit).toBe('ft')
+
+    usePipeStore.getState().setLocale('es')
+    expect(usePipeStore.getState().locale).toBe('es')
+
+    usePipeStore.getState().setUnitSystem('metric')
+    expect(usePipeStore.getState().unitSystem).toBe('metric')
+    expect(usePipeStore.getState().lengthUnit).toBe('m')
+
+    usePipeStore.getState().setUnitSystem('imperial')
+    expect(usePipeStore.getState().unitSystem).toBe('imperial')
+    expect(usePipeStore.getState().lengthUnit).toBe('ft')
+
+    usePipeStore.getState().setLengthUnit('m')
+    expect(usePipeStore.getState().lengthUnit).toBe('m')
+
+    // Restore defaults so other tests remain clean
+    usePipeStore.getState().setLocale('en')
+    usePipeStore.getState().setUnitSystem('dual')
+    usePipeStore.getState().setLengthUnit('ft')
+  })
 })

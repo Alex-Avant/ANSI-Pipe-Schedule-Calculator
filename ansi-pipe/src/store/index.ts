@@ -7,6 +7,9 @@ import type {
   FavoritesEntry,
   PipeCalculations,
   TotalCalculations,
+  UnitSystem,
+  LengthUnit,
+  Locale,
 } from '@/types'
 import { findPipeData, getAllPipeSizes, getSchedulesForSize } from '@/lib/pipe-data'
 import { computeAllCalculations, calculateTotalCalculations, normalizeQuantity } from '@/lib/calculations'
@@ -17,6 +20,9 @@ interface PipeStore extends SearchState {
   calculations: PipeCalculations | null
   totals: TotalCalculations | null
   quantity: number
+  unitSystem: UnitSystem
+  lengthUnit: LengthUnit
+  locale: Locale
   history: HistoryEntry[]
   favorites: FavoritesEntry[]
   availableSizes: string[]
@@ -27,6 +33,9 @@ interface PipeStore extends SearchState {
   applySelection: (size: string, schedule: string) => void
   setTotalLength: (length: number) => void
   setQuantity: (quantity: number) => void
+  setUnitSystem: (unitSystem: UnitSystem) => void
+  setLengthUnit: (lengthUnit: LengthUnit) => void
+  setLocale: (locale: Locale) => void
   compute: () => void
   addToHistory: (size: string, schedule: string) => void
   clearHistory: () => void
@@ -54,6 +63,9 @@ export const usePipeStore = create<PipeStore>()(
       calculations: null,
       totals: null,
       quantity: 1,
+      unitSystem: 'dual',
+      lengthUnit: 'ft',
+      locale: 'en',
       history: [],
       favorites: [],
       availableSizes: getAllPipeSizes(),
@@ -163,6 +175,22 @@ export const usePipeStore = create<PipeStore>()(
         }
       },
 
+      setUnitSystem: (unitSystem) => {
+        set((state) => ({
+          unitSystem,
+          lengthUnit:
+            unitSystem === 'metric'
+              ? 'm'
+              : unitSystem === 'imperial'
+                ? 'ft'
+                : state.lengthUnit,
+        }))
+      },
+
+      setLengthUnit: (lengthUnit) => set({ lengthUnit }),
+
+      setLocale: (locale) => set({ locale }),
+
       compute: () => {
         const state = get()
         if (state.selectedSize && state.selectedSchedule) {
@@ -233,11 +261,15 @@ export const usePipeStore = create<PipeStore>()(
     }),
     {
       name: 'pipe-store',
+      skipHydration: true,
       partialize: (state) => ({
         history: state.history,
         favorites: state.favorites,
         totalLength: state.totalLength,
         quantity: state.quantity,
+        unitSystem: state.unitSystem,
+        lengthUnit: state.lengthUnit,
+        locale: state.locale,
       }),
     }
   )

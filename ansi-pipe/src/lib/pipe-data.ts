@@ -4,7 +4,7 @@ import rawData from '@/app/pipe_data.json'
 const data = rawData as unknown as PipeEntry[]
 
 function parsePipeSizeValue(sizeStr: string): number {
-  const parts = sizeStr.trim().split(/\s+/)
+  const parts = sizeStr.trim().split(/[\s-]+/)
   let total = 0
   for (const part of parts) {
     if (part.includes('/')) {
@@ -50,3 +50,65 @@ export function getAllSchedules(): string[] {
 export function getPipeData(): PipeEntry[] {
   return data
 }
+
+export function getPipeEntriesForSize(size: string): PipeEntry[] {
+  return data
+    .filter((entry) => entry.pipeSize === size)
+    .sort((a, b) => {
+      const wtDiff = a.wallThickness.inch - b.wallThickness.inch
+      if (wtDiff !== 0) return wtDiff
+      return a.schedule.localeCompare(b.schedule, undefined, { numeric: true })
+    })
+}
+
+const NPS_TO_DN: Record<string, number> = {
+  '1/8': 6,
+  '1/4': 8,
+  '3/8': 10,
+  '1/2': 15,
+  '3/4': 20,
+  '1': 25,
+  '1 1/4': 32,
+  '1 1/2': 40,
+  '2': 50,
+  '2 1/2': 65,
+  '3': 80,
+  '3 1/2': 90,
+  '4': 100,
+  '4 1/2': 115,
+  '5': 125,
+  '6': 150,
+  '7': 175,
+  '8': 200,
+  '9': 225,
+  '10': 250,
+  '11': 275,
+  '12': 300,
+  '14': 350,
+  '16': 400,
+  '18': 450,
+  '20': 500,
+  '22': 550,
+  '24': 600,
+  '26': 650,
+  '28': 700,
+  '30': 750,
+  '32': 800,
+  '34': 850,
+  '36': 900,
+  '40': 1000,
+  '42': 1050,
+  '44': 1100,
+  '46': 1150,
+  '48': 1200,
+  '54': 1350,
+  '60': 1500,
+}
+
+export function getApproxDN(size: string): number {
+  const normalized = size.trim().replace(/-/g, ' ').replace(/\s+/g, ' ')
+  const exact = NPS_TO_DN[normalized]
+  if (exact) return exact
+  return Math.round(parsePipeSizeValue(size) * 25)
+}
+

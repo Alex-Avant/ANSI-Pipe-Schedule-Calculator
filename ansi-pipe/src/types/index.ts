@@ -58,3 +58,8 @@ export interface SearchState {
   selectedSchedule: string | null
   totalLength: number
 }
+
+export type UnitSystem = 'dual' | 'imperial' | 'metric'
+export type LengthUnit = 'ft' | 'm'
+export type Locale = 'en' | 'es'
+

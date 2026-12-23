@@ -10,6 +10,7 @@ export interface SelectOption {
 }
 
 interface SelectProps {
+  id?: string
   options: SelectOption[]
   placeholder?: string
   value: string
@@ -19,6 +20,7 @@ interface SelectProps {
 }
 
 export function Select({
+  id,
   options,
   placeholder = 'Select...',
   value,
@@ -38,12 +40,13 @@ export function Select({
   return (
     <div className="relative">
       <select
+        id={id}
         ref={selectRef}
         value={value}
         onChange={handleChange}
         disabled={disabled}
         className={cn(
-          'flex h-12 w-full appearance-none rounded-xl border border-border bg-card pl-4 pr-10 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+          'font-data flex h-11 w-full appearance-none rounded-md border border-border bg-background pl-3.5 pr-9 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50',
           className
         )}
       >
@@ -56,7 +59,7 @@ export function Select({
           </option>
         ))}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
     </div>
   )
 }
