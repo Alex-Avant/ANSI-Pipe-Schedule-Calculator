@@ -1,6 +1,5 @@
 'use client'
 
-import { Logo } from '@/components/brand/logo'
 import { Mail } from 'lucide-react'
 import { usePipeStore } from '@/store'
 import { getTranslations } from '@/lib/i18n'
@@ -23,38 +22,26 @@ export function Footer() {
   const t = getTranslations(locale).footer
 
   return (
-    <footer className="border-t border-border pt-6 pb-4">
-      <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-        <div className="flex flex-col items-center gap-1 sm:items-start">
-          <Logo compact />
-          <p className="font-mono text-[11px] text-muted-foreground">
-            {t.standardNote}
-          </p>
-        </div>
+    <footer className="flex flex-col items-center justify-between gap-2 border-t border-border pt-4 pb-2 text-xs text-muted-foreground sm:flex-row">
+      <p className="font-mono text-[11px]">{t.standardNote}</p>
 
-        <div className="flex flex-col items-center gap-2 sm:items-end">
-          <div className="flex items-center gap-5 text-xs text-muted-foreground">
-            <a
-              href="https://github.com/Alex-Avant/ANSI-Pipe-Schedule-Calculator"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex touch-manipulation items-center gap-1.5 rounded transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <GitHubIcon className="h-3.5 w-3.5" />
-              {t.github}
-            </a>
-            <a
-              href="mailto:avant.code1@gmail.com"
-              className="inline-flex touch-manipulation items-center gap-1.5 rounded transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <Mail className="h-3.5 w-3.5" />
-              {t.contact}
-            </a>
-          </div>
-          <p className="font-mono text-[11px] text-muted-foreground/60">
-            &copy; {new Date().getFullYear()} ANSI Pipe — {t.rights}
-          </p>
-        </div>
+      <div className="flex items-center gap-4">
+        <a
+          href="https://github.com/Alex-Avant/ANSI-Pipe-Schedule-Calculator"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex touch-manipulation items-center gap-1.5 rounded transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <GitHubIcon className="h-3.5 w-3.5" />
+          {t.github}
+        </a>
+        <a
+          href="mailto:avant.code1@gmail.com"
+          className="inline-flex touch-manipulation items-center gap-1.5 rounded transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Mail className="h-3.5 w-3.5" />
+          {t.contact}
+        </a>
       </div>
     </footer>
   )

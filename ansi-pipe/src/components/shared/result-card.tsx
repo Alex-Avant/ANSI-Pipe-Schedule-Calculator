@@ -18,7 +18,6 @@ interface SpecRow {
   label: string
   imperial: string
   metric: string
-  highlight?: boolean
 }
 
 export function ResultCard() {
@@ -28,14 +27,14 @@ export function ResultCard() {
 
   if (!result || !calculations) return null
 
+  const wtRow: SpecRow = {
+    id: 'wt',
+    label: t.datasheet.wallThickness,
+    imperial: `${result.wallThickness.inch} in`,
+    metric: `${result.wallThickness.mm} mm`,
+  }
+
   const rows: SpecRow[] = [
-    {
-      id: 'wt',
-      label: t.datasheet.wallThickness,
-      imperial: `${result.wallThickness.inch} in`,
-      metric: `${result.wallThickness.mm} mm`,
-      highlight: true,
-    },
     {
       id: 'od',
       label: t.datasheet.outsideDiameter,
@@ -93,20 +92,14 @@ export function ResultCard() {
   return (
     <Card className="overflow-hidden">
       <div id="pipe-result-card">
-        {/* Datasheet header bar */}
-        <div className="flex flex-col gap-3 border-b border-border bg-muted/40 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-data text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                NPS {result.pipeSize}&quot;
-              </h3>
-              <Badge variant="default">SCH {result.schedule}</Badge>
-              <Badge variant="secondary">DN {getApproxDN(result.pipeSize)}</Badge>
-            </div>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {t.datasheet.nominalPipeSize} · {t.datasheet.scheduleLabel}{' '}
-              {result.schedule}
-            </p>
+        {/* Clean single-line datasheet header */}
+        <div className="flex flex-col gap-3 border-b border-border bg-muted/35 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-data text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              NPS {result.pipeSize}&quot;
+            </h2>
+            <Badge variant="default">SCH {result.schedule}</Badge>
+            <Badge variant="secondary">DN {getApproxDN(result.pipeSize)}</Badge>
           </div>
 
           <ExportActions compact />
@@ -163,7 +156,7 @@ export function ResultCard() {
 
             <button
               type="button"
-              onClick={() => copyRow(rows[0])}
+              onClick={() => copyRow(wtRow)}
               className="inline-flex h-9 shrink-0 touch-manipulation items-center justify-center gap-1.5 self-start rounded-md border border-primary/30 bg-card px-3 font-mono text-xs font-semibold text-primary shadow-xs transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:self-center"
             >
               {copiedId === 'wt' ? (
@@ -181,36 +174,27 @@ export function ResultCard() {
           </div>
         </div>
 
-        {/* Datasheet body: specifications table + live scaled cross-section */}
+        {/* Datasheet body: 5-row specs table + clean scaled cross-section */}
         <div className="grid md:grid-cols-12">
           <div className="min-w-0 md:col-span-7">
-            <div className="flex items-center justify-between border-b border-border px-4 py-2 sm:px-5">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                {t.datasheet.sectionTitle}
-              </span>
-              <span className="font-mono text-[10px] text-muted-foreground">
-                {t.datasheet.perUnitLabel}
-              </span>
-            </div>
-
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-border bg-muted/25 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    <th className="py-2 pl-4 pr-2 font-semibold sm:pl-5">
+                    <th className="py-2.5 pl-4 pr-2 font-semibold sm:pl-5">
                       {t.datasheet.colParameter}
                     </th>
                     {showImperial && (
-                      <th className="px-2 py-2 text-right font-semibold">
+                      <th className="px-2 py-2.5 text-right font-semibold">
                         {t.datasheet.colImperial}
                       </th>
                     )}
                     {showMetric && (
-                      <th className="px-2 py-2 text-right font-semibold">
+                      <th className="px-2 py-2.5 text-right font-semibold">
                         {t.datasheet.colMetric}
                       </th>
                     )}
-                    <th className="w-9 py-2 pr-3 sm:pr-4">
+                    <th className="w-9 py-2.5 pr-3 sm:pr-4">
                       <span className="sr-only">{t.datasheet.copyValue}</span>
                     </th>
                   </tr>
@@ -221,43 +205,18 @@ export function ResultCard() {
                     return (
                       <tr
                         key={row.id}
-                        className={cn(
-                          'group transition-colors hover:bg-muted/40',
-                          row.highlight && 'bg-primary/[0.04] dark:bg-primary/[0.08]'
-                        )}
+                        className="group transition-colors hover:bg-muted/40"
                       >
                         <td className="py-3 pl-4 pr-2 text-xs font-medium text-foreground sm:pl-5 sm:text-[13px]">
-                          <div className="flex items-center gap-2">
-                            {row.highlight && (
-                              <span
-                                className="h-2 w-2 shrink-0 rounded-full bg-accent"
-                                aria-hidden="true"
-                              />
-                            )}
-                            <span>{row.label}</span>
-                          </div>
+                          {row.label}
                         </td>
                         {showImperial && (
-                          <td
-                            className={cn(
-                              'font-data whitespace-nowrap px-2 py-3 text-right text-xs sm:text-[13px]',
-                              row.highlight
-                                ? 'font-bold text-primary'
-                                : 'font-semibold text-foreground'
-                            )}
-                          >
+                          <td className="font-data whitespace-nowrap px-2 py-3 text-right text-xs font-semibold text-foreground sm:text-[13px]">
                             {row.imperial}
                           </td>
                         )}
                         {showMetric && (
-                          <td
-                            className={cn(
-                              'font-data whitespace-nowrap px-2 py-3 text-right text-xs sm:text-[13px]',
-                              row.highlight
-                                ? 'font-bold text-foreground'
-                                : 'text-muted-foreground'
-                            )}
-                          >
+                          <td className="font-data whitespace-nowrap px-2 py-3 text-right text-xs text-muted-foreground sm:text-[13px]">
                             {row.metric}
                           </td>
                         )}
@@ -267,7 +226,7 @@ export function ResultCard() {
                             onClick={() => copyRow(row)}
                             aria-label={`${t.datasheet.copyValue}: ${row.label}`}
                             title={t.datasheet.copyValue}
-                            className="inline-flex h-7 w-7 touch-manipulation items-center justify-center rounded text-muted-foreground opacity-70 transition-colors hover:bg-muted hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            className="inline-flex h-7 w-7 touch-manipulation items-center justify-center rounded text-muted-foreground opacity-40 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:opacity-0"
                           >
                             {isCopied ? (
                               <Check className="h-3.5 w-3.5 text-primary" />

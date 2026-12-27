@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import Link from 'next/link'
 import { ThemeToggle } from './theme-toggle'
 import { Logo } from '@/components/brand/logo'
+import { QuickAccessPopover } from '@/components/shared/quick-access-panel'
 import { usePipeStore } from '@/store'
 import { getTranslations } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -61,7 +62,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:h-16 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-2 px-4 sm:h-16 sm:px-6">
         <Link
           href="/"
           aria-label={t.brand.homeAria}
@@ -70,7 +71,7 @@ export function Header() {
           <Logo showStandardBadge hideSubtitleOnMobile />
         </Link>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {/* Desktop unit system segmented control */}
           <div className="hidden sm:block">{unitControl}</div>
 
@@ -101,11 +102,12 @@ export function Header() {
             })}
           </div>
 
+          <QuickAccessPopover />
           <ThemeToggle />
         </div>
       </div>
 
-      {/* Mobile integrated unit toolbar strip (prevents header collision on narrow screens) */}
+      {/* Mobile integrated unit toolbar strip */}
       <div className="flex items-center justify-between border-t border-border/70 bg-muted/35 px-4 py-1.5 sm:hidden">
         <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
           {t.brand.standardBadge}

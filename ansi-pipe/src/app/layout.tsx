@@ -68,7 +68,7 @@ export default function RootLayout({
       <body className="min-h-full bg-background font-sans text-foreground">
         <ThemeProvider>
           <Header />
-          <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+          <main className="mx-auto max-w-4xl px-4 py-5 sm:px-6 sm:py-6">
             {children}
           </main>
           <Toaster />

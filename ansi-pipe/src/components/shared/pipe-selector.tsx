@@ -26,12 +26,14 @@ export function PipeSelector() {
 
   return (
     <div className="space-y-1.5">
-      <label
-        htmlFor="pipe-size-select"
-        className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
-      >
-        {t.controls.pipeSize}
-      </label>
+      <div className="flex h-5 items-center">
+        <label
+          htmlFor="pipe-size-select"
+          className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+        >
+          {t.controls.pipeSize}
+        </label>
+      </div>
       <Select
         id="pipe-size-select"
         options={options}

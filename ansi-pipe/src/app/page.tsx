@@ -5,7 +5,6 @@ import { ParameterConsole } from '@/components/shared/parameter-console'
 import { ResultCard } from '@/components/shared/result-card'
 import { CalculationPanel } from '@/components/shared/calculation-panel'
 import { ScheduleComparison } from '@/components/shared/schedule-comparison'
-import { QuickAccessPanel } from '@/components/shared/quick-access-panel'
 import { Footer } from '@/components/layout/footer'
 import { ServiceWorkerRegister } from '@/components/shared/service-worker-register'
 import { usePipeStore } from '@/store'
@@ -75,35 +74,13 @@ export default function Home() {
   return (
     <>
       <ServiceWorkerRegister />
-      <div className="space-y-6">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              {t.hero.title}
-            </h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {t.hero.subtitle}
-            </p>
-          </div>
-          <p className="font-mono text-[11px] text-muted-foreground">
-            {t.hero.specReference}
-          </p>
-        </div>
+      <div className="space-y-5">
+        <h1 className="sr-only">{t.hero.title}</h1>
 
         <ParameterConsole />
-
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="min-w-0 space-y-6 lg:col-span-8 xl:col-span-9">
-            <ResultCard />
-            <CalculationPanel />
-            <ScheduleComparison />
-          </div>
-
-          <aside className="min-w-0 lg:sticky lg:top-20 lg:col-span-4 xl:col-span-3">
-            <QuickAccessPanel />
-          </aside>
-        </div>
-
+        <ResultCard />
+        <CalculationPanel />
+        <ScheduleComparison />
         <Footer />
       </div>
     </>

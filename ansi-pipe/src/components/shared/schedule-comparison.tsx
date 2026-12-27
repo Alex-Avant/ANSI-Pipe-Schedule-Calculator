@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 export function ScheduleComparison() {
   const { selectedSize, selectedSchedule, setSchedule, unitSystem, locale } =
     usePipeStore()
-  const [collapsed, setCollapsed] = useState(false)
+  const [collapsed, setCollapsed] = useState(true)
   const t = getTranslations(locale)
 
   const entries = useMemo(
@@ -27,25 +27,19 @@ export function ScheduleComparison() {
         type="button"
         onClick={() => setCollapsed((v) => !v)}
         aria-expanded={!collapsed}
-        className="flex w-full items-center justify-between gap-3 border-b border-border bg-muted/40 px-4 py-3 text-left transition-colors hover:bg-muted/70 sm:px-5"
+        className={cn(
+          'flex w-full items-center justify-between gap-3 bg-muted/35 px-4 py-3 text-left transition-colors hover:bg-muted/65 sm:px-5',
+          !collapsed && 'border-b border-border'
+        )}
       >
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <TableProperties className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">
-              {t.comparison.title}
-            </h3>
-            <span className="font-data rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
-              {entries.length}
-            </span>
-          </div>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {t.comparison.subtitle}{' '}
-            <span className="font-data font-semibold text-foreground">
-              NPS {selectedSize}&quot;
-            </span>{' '}
-            · {t.comparison.clickHint}
-          </p>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <TableProperties className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">
+            {t.comparison.title}
+          </h3>
+          <span className="font-data rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+            NPS {selectedSize}&quot; · {entries.length}
+          </span>
         </div>
         <span className="shrink-0 text-muted-foreground">
           {collapsed ? (

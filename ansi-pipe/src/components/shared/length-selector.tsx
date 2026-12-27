@@ -8,9 +8,6 @@ import type { LengthUnit } from '@/types'
 
 const FEET_TO_METERS = 0.3048
 
-const PRESETS_FT = [10, 20, 21, 40]
-const PRESETS_M = [3, 6, 12]
-
 function formatInputValue(feet: number, unit: LengthUnit): string {
   if (!Number.isFinite(feet) || feet === 0) return ''
   const value = unit === 'm' ? feet * FEET_TO_METERS : feet
@@ -85,19 +82,9 @@ export function LengthSelector() {
     setTotalLength(toFeet(clamped, lengthUnit))
   }
 
-  function handlePreset(val: number) {
-    if (debounceRef.current) clearTimeout(debounceRef.current)
-    setLengthInput(String(val))
-    setTotalLength(toFeet(val, lengthUnit))
-  }
-
-  const presets = lengthUnit === 'm' ? PRESETS_M : PRESETS_FT
-  const currentDisplayVal =
-    lengthUnit === 'm' ? +(totalLength * FEET_TO_METERS).toFixed(2) : +totalLength.toFixed(2)
-
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex h-5 items-center justify-between gap-2">
         <label
           htmlFor="length"
           className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
@@ -155,27 +142,6 @@ export function LengthSelector() {
         <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs font-semibold text-muted-foreground">
           {lengthUnit}
         </span>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1 pt-0.5" aria-label={t.controls.presetsLabel}>
-        {presets.map((preset) => {
-          const isMatch = Math.abs(currentDisplayVal - preset) < 0.05
-          return (
-            <button
-              key={preset}
-              type="button"
-              onClick={() => handlePreset(preset)}
-              className={cn(
-                'font-data touch-manipulation rounded border px-1.5 py-0.5 text-[10px] font-medium transition-colors',
-                isMatch
-                  ? 'border-primary/40 bg-primary/10 text-primary'
-                  : 'border-border bg-muted/50 text-muted-foreground hover:border-primary/40 hover:text-foreground'
-              )}
-            >
-              {preset} {lengthUnit}
-            </button>
-          )
-        })}
       </div>
     </div>
   )

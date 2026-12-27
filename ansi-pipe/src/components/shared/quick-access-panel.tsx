@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
-import { Bookmark, Clock, Trash2, ArrowUpRight } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Bookmark, Clock, Trash2, ArrowUpRight, History } from 'lucide-react'
 import { usePipeStore } from '@/store'
 import { Card } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { getTranslations } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -18,7 +19,12 @@ function formatNumber(value: number, maxFractionDigits = 2): string {
   }).format(value)
 }
 
-export function QuickAccessPanel() {
+interface QuickAccessPanelProps {
+  onSelect?: () => void
+  className?: string
+}
+
+export function QuickAccessPanel({ onSelect, className }: QuickAccessPanelProps) {
   const {
     history,
     favorites,
@@ -33,9 +39,13 @@ export function QuickAccessPanel() {
   const [tab, setTab] = useState<'recent' | 'saved'>('recent')
   const t = getTranslations(locale).sidebar
 
+  function handleSelect(size: string, schedule: string) {
+    applySelection(size, schedule)
+    onSelect?.()
+  }
+
   return (
-    <Card className="overflow-hidden">
-      {/* Equal-width 2-column tab header prevents clipping at all sidebar widths */}
+    <Card className={cn('overflow-hidden', className)}>
       <div
         role="tablist"
         className="grid grid-cols-2 border-b border-border bg-muted/40"
@@ -79,7 +89,6 @@ export function QuickAccessPanel() {
         </button>
       </div>
 
-      {/* Tab body */}
       <div className="p-2.5">
         {tab === 'recent' ? (
           history.length === 0 ? (
@@ -99,7 +108,7 @@ export function QuickAccessPanel() {
                   <span>{t.clearHistory}</span>
                 </button>
               </div>
-              <ScrollArea className="max-h-80">
+              <ScrollArea className="max-h-72">
                 <div className="space-y-1">
                   {history.map((entry) => {
                     const isCurrent =
@@ -117,14 +126,13 @@ export function QuickAccessPanel() {
                           ? `${formatNumber(entry.totalWeightLb * LB_TO_KG, 1)} kg`
                           : `${formatNumber(entry.totalWeightLb, 1)} lb`
                         : null
-                    const qtyUnit =
-                      entry.quantity === 1 ? t.pc : t.pcs
+                    const qtyUnit = entry.quantity === 1 ? t.pc : t.pcs
 
                     return (
                       <button
                         key={entry.id}
                         type="button"
-                        onClick={() => applySelection(entry.pipeSize, entry.schedule)}
+                        onClick={() => handleSelect(entry.pipeSize, entry.schedule)}
                         aria-label={`${t.restoreAria} NPS ${entry.pipeSize}" SCH ${entry.schedule}`}
                         className={cn(
                           'group flex w-full touch-manipulation items-center justify-between gap-2 rounded-md border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
@@ -134,12 +142,10 @@ export function QuickAccessPanel() {
                         )}
                       >
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-baseline justify-between gap-1.5">
-                            <p className="font-data truncate text-xs font-semibold text-foreground">
-                              NPS {entry.pipeSize}&quot;{' '}
-                              <span className="text-primary">SCH {entry.schedule}</span>
-                            </p>
-                          </div>
+                          <p className="font-data truncate text-xs font-semibold text-foreground">
+                            NPS {entry.pipeSize}&quot;{' '}
+                            <span className="text-primary">SCH {entry.schedule}</span>
+                          </p>
                           {lengthText && entry.quantity !== undefined && (
                             <p className="font-data mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-muted-foreground">
                               <span>
@@ -164,7 +170,7 @@ export function QuickAccessPanel() {
             {t.emptyFavorites}
           </p>
         ) : (
-          <ScrollArea className="max-h-80">
+          <ScrollArea className="max-h-72">
             <div className="space-y-1">
               {favorites.map((entry) => {
                 const isCurrent =
@@ -182,7 +188,7 @@ export function QuickAccessPanel() {
                   >
                     <button
                       type="button"
-                      onClick={() => applySelection(entry.pipeSize, entry.schedule)}
+                      onClick={() => handleSelect(entry.pipeSize, entry.schedule)}
                       className="min-w-0 flex-1 text-left focus-visible:outline-none"
                       aria-label={`${t.restoreAria} NPS ${entry.pipeSize}" SCH ${entry.schedule}`}
                     >
@@ -209,5 +215,76 @@ export function QuickAccessPanel() {
         )}
       </div>
     </Card>
+  )
+}
+
+export function QuickAccessPopover() {
+  const [open, setOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const favoritesCount = usePipeStore((s) => s.favorites.length)
+  const locale = usePipeStore((s) => s.locale)
+  const t = getTranslations(locale).sidebar
+
+  useEffect(() => {
+    if (!open) return
+
+    function handlePointerDown(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false)
+      }
+    }
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false)
+    }
+
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open])
+
+  return (
+    <div ref={containerRef} className="relative">
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-label={`${t.recentTab} / ${t.favoritesTab}`}
+        title={`${t.recentTab} / ${t.favoritesTab}`}
+        className={cn(
+          'relative h-9 w-9 rounded-md border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
+          open && 'border-primary/50 bg-muted text-primary'
+        )}
+      >
+        <History className="h-4 w-4" />
+        {favoritesCount > 0 && (
+          <span
+            aria-hidden="true"
+            className="font-data absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground"
+          >
+            {favoritesCount}
+          </span>
+        )}
+      </Button>
+
+      {open && (
+        <div
+          role="dialog"
+          aria-label={`${t.recentTab} / ${t.favoritesTab}`}
+          className="fixed inset-x-4 top-[3.75rem] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80"
+        >
+          <QuickAccessPanel
+            onSelect={() => setOpen(false)}
+            className="shadow-xl ring-1 ring-border"
+          />
+        </div>
+      )}
+    </div>
   )
 }

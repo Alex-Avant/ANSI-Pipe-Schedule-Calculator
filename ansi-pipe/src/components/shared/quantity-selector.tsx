@@ -1,13 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { usePipeStore } from '@/store'
 import { cn } from '@/lib/utils'
 import { sanitizeQuantityInput, parseQuantity } from '@/lib/validation'
 import { getTranslations } from '@/lib/i18n'
 
-export function QuantitySelector() {
+export function QuantitySelector({ action }: { action?: ReactNode }) {
   const { quantity, setQuantity, locale } = usePipeStore()
   const t = getTranslations(locale)
 
@@ -69,12 +69,15 @@ export function QuantitySelector() {
 
   return (
     <div className="space-y-1.5">
-      <label
-        htmlFor="quantity"
-        className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
-      >
-        {t.controls.quantity}
-      </label>
+      <div className="flex h-5 items-center justify-between gap-2">
+        <label
+          htmlFor="quantity"
+          className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+        >
+          {t.controls.quantity}
+        </label>
+        {action}
+      </div>
       <div className="flex h-11 items-stretch overflow-hidden rounded-md border border-border bg-background transition-colors focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-1 hover:border-primary/50">
         <button
           type="button"
